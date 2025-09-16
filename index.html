@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Lead Movement Tracker - Data Integration Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="platform">
+        <!-- Header with System Status -->
+        <header class="header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="header-left">
+                        <h1 class="platform-title">🔄 Real-Time Lead Tracker</h1>
+                        <p class="platform-subtitle">Live Data Integration Platform</p>
+                    </div>
+                    <div class="header-right">
+                        <div class="sync-indicator">
+                            <div class="sync-status active">
+                                <span class="sync-dot"></span>
+                                <span>Live Sync Active</span>
+                            </div>
+                            <div class="last-sync">Last: <span id="lastSyncTime">2:04:15 AM</span></div>
+                        </div>
+                        <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Live Connection Status Dashboard -->
+        <section class="connection-status">
+            <div class="container">
+                <h2 class="section-title">📡 Live Data Sources</h2>
+                <div class="connections-grid">
+                    <div class="connection-card whatsapp-card">
+                        <div class="connection-header">
+                            <div class="connection-icon">📱</div>
+                            <div class="connection-info">
+                                <h3>WhatsApp Business API</h3>
+                                <div class="status-badge status-connected">
+                                    <span class="status-dot"></span>
+                                    Connected
+                                </div>
+                            </div>
+                        </div>
+                        <div class="connection-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Phone:</span>
+                                <span class="detail-value">+91-9876543210</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Messages:</span>
+                                <span class="detail-value" id="whatsappMessages">1,847</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Last Sync:</span>
+                                <span class="detail-value">2:04:00 AM</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Templates:</span>
+                                <span class="detail-value">3 Approved, 1 Pending</span>
+                            </div>
+                        </div>
+                        <button class="btn btn--sm btn--outline" onclick="showWhatsAppConfig()">Configure</button>
+                    </div>
+
+                    <div class="connection-card sheets-card">
+                        <div class="connection-header">
+                            <div class="connection-icon">📊</div>
+                            <div class="connection-info">
+                                <h3>Google Sheets API</h3>
+                                <div class="status-badge status-syncing">
+                                    <span class="status-dot syncing"></span>
+                                    Syncing
+                                </div>
+                            </div>
+                        </div>
+                        <div class="connection-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Sheet ID:</span>
+                                <span class="detail-value">1BxiMVs0XRA5nFMdKv...</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Changes:</span>
+                                <span class="detail-value" id="sheetsChanges">23</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Last Sync:</span>
+                                <span class="detail-value">2:03:45 AM</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Auto-Sync:</span>
+                                <span class="detail-value">✓ Enabled (30s)</span>
+                            </div>
+                        </div>
+                        <button class="btn btn--sm btn--outline" onclick="showSheetsConfig()">Configure</button>
+                    </div>
+
+                    <div class="connection-card database-card">
+                        <div class="connection-header">
+                            <div class="connection-icon">🗄️</div>
+                            <div class="connection-info">
+                                <h3>Database Connection</h3>
+                                <div class="status-badge status-online">
+                                    <span class="status-dot"></span>
+                                    Online
+                                </div>
+                            </div>
+                        </div>
+                        <div class="connection-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Host:</span>
+                                <span class="detail-value">edoofa-db:5432</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Records:</span>
+                                <span class="detail-value" id="dbRecords">156</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Last Sync:</span>
+                                <span class="detail-value">2:04:15 AM</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Uptime:</span>
+                                <span class="detail-value">99.8%</span>
+                            </div>
+                        </div>
+                        <button class="btn btn--sm btn--outline" onclick="showDatabaseConfig()">Configure</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Real-Time Data Flow -->
+        <section class="data-flow">
+            <div class="container">
+                <h2 class="section-title">⚡ Live Data Stream</h2>
+                <div class="data-stream" id="dataStream">
+                    <!-- Live updates will be added here -->
+                </div>
+                <div class="stream-controls">
+                    <button class="btn btn--secondary" onclick="pauseStream()" id="streamToggle">⏸️ Pause Stream</button>
+                    <button class="btn btn--outline" onclick="clearStream()">🗑️ Clear History</button>
+                    <div class="stream-stats">
+                        <span>Updates: <strong id="streamCount">0</strong></span>
+                        <span>Rate: <strong id="updateRate">2.3/min</strong></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Real-Time Metrics Dashboard -->
+        <section class="metrics-dashboard">
+            <div class="container">
+                <h2 class="section-title">📈 System Performance</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon">👥</div>
+                        <div class="metric-content">
+                            <div class="metric-value" id="totalLeads">2,000</div>
+                            <div class="metric-label">Total Leads</div>
+                            <div class="metric-trend positive">+23 today</div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">🔗</div>
+                        <div class="metric-content">
+                            <div class="metric-value" id="activeConnections">3</div>
+                            <div class="metric-label">Active Connections</div>
+                            <div class="metric-trend positive">All systems online</div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">⚡</div>
+                        <div class="metric-content">
+                            <div class="metric-value" id="syncSuccess">98.5%</div>
+                            <div class="metric-label">Sync Success Rate</div>
+                            <div class="metric-trend positive">+0.2% this hour</div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">🕒</div>
+                        <div class="metric-content">
+                            <div class="metric-value" id="avgResponse">230ms</div>
+                            <div class="metric-label">Avg Response Time</div>
+                            <div class="metric-trend neutral">Stable</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Alerts System -->
+        <section class="alerts-system" id="alertsSystem">
+            <div class="container">
+                <h2 class="section-title">🚨 Real-Time Alerts</h2>
+                <div class="alerts-container" id="alertsContainer">
+                    <!-- Alerts will be populated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Visualization Charts -->
+        <section class="charts-section">
+            <div class="container">
+                <h2 class="section-title">📊 Live Analytics</h2>
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Data Processing Rate</h3>
+                            <p>Real-time throughput across all sources</p>
+                        </div>
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="throughputChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Source Distribution</h3>
+                            <p>Lead updates by data source</p>
+                        </div>
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="sourceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Unified Lead Tracking Table -->
+        <section class="unified-tracking">
+            <div class="container">
+                <h2 class="section-title">🎯 Unified Lead View</h2>
+                <div class="tracking-controls">
+                    <div class="search-container">
+                        <input type="text" class="form-control search-input" placeholder="Search leads, counselors, or stages..." id="leadSearch" onkeyup="searchLeads()">
+                    </div>
+                    <div class="filter-controls">
+                        <select class="form-control" id="sourceFilter" onchange="filterLeads()">
+                            <option value="">All Sources</option>
+                            <option value="WhatsApp">WhatsApp Only</option>
+                            <option value="Google Sheets">Sheets Only</option>
+                            <option value="Database">Database Only</option>
+                        </select>
+                        <select class="form-control" id="statusFilter" onchange="filterLeads()">
+                            <option value="">All Status</option>
+                            <option value="Synced">Synced</option>
+                            <option value="Conflict">Conflicts</option>
+                            <option value="Pending">Pending Sync</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="tracking-table-container">
+                    <table class="tracking-table">
+                        <thead>
+                            <tr>
+                                <th>Lead ID</th>
+                                <th>Counselor</th>
+                                <th>Stage</th>
+                                <th>WhatsApp</th>
+                                <th>Sheets</th>
+                                <th>Database</th>
+                                <th>Sync Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trackingTableBody">
+                            <!-- Will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Configuration Modals -->
+        <div class="modal hidden" id="whatsappModal">
+            <div class="modal-backdrop" onclick="closeModal('whatsappModal')"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>📱 WhatsApp API Configuration</h3>
+                    <button class="modal-close" onclick="closeModal('whatsappModal')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="config-section">
+                        <h4>Connection Settings</h4>
+                        <div class="form-group">
+                            <label class="form-label">Webhook URL</label>
+                            <input type="text" class="form-control" value="https://edoofa.com/api/whatsapp-webhook" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" class="form-control" value="+91-9876543210" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Rate Limit</label>
+                            <div class="rate-limit-display">
+                                <div class="rate-progress">
+                                    <div class="rate-fill" style="width: 85%"></div>
+                                </div>
+                                <span>850/1000 per hour</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn--outline" onclick="closeModal('whatsappModal')">Close</button>
+                    <button class="btn btn--primary">Test Connection</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal hidden" id="sheetsModal">
+            <div class="modal-backdrop" onclick="closeModal('sheetsModal')"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>📊 Google Sheets Configuration</h3>
+                    <button class="modal-close" onclick="closeModal('sheetsModal')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="config-section">
+                        <h4>Sheet Settings</h4>
+                        <div class="form-group">
+                            <label class="form-label">Sheet ID</label>
+                            <input type="text" class="form-control" value="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Auto-Sync Interval</label>
+                            <select class="form-control">
+                                <option value="30">30 seconds</option>
+                                <option value="60">1 minute</option>
+                                <option value="300">5 minutes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Column Mapping</label>
+                            <div class="mapping-grid">
+                                <div class="mapping-item">Lead ID → Column A</div>
+                                <div class="mapping-item">Counselor → Column B</div>
+                                <div class="mapping-item">Stage → Column C</div>
+                                <div class="mapping-item">Notes → Column D</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn--outline" onclick="closeModal('sheetsModal')">Close</button>
+                    <button class="btn btn--primary">Save Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal hidden" id="databaseModal">
+            <div class="modal-backdrop" onclick="closeModal('databaseModal')"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>🗄️ Database Configuration</h3>
+                    <button class="modal-close" onclick="closeModal('databaseModal')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="config-section">
+                        <h4>Connection Settings</h4>
+                        <div class="form-group">
+                            <label class="form-label">Connection String</label>
+                            <input type="text" class="form-control" value="postgres://edoofa-db:5432/leads" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Active Tables</label>
+                            <div class="table-list">
+                                <div class="table-item">✓ lead_tracking</div>
+                                <div class="table-item">✓ conversation_history</div>
+                                <div class="table-item">✓ stage_transitions</div>
+                                <div class="table-item">✓ counselor_performance</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn--outline" onclick="closeModal('databaseModal')">Close</button>
+                    <button class="btn btn--primary">Test Query</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Action Button -->
+        <div class="floating-actions">
+            <button class="fab main-fab" onclick="toggleFabMenu()">⚡</button>
+            <div class="fab-menu hidden" id="fabMenu">
+                <button class="fab fab-item" onclick="exportData()" title="Export Data">📤</button>
+                <button class="fab fab-item" onclick="showSystemHealth()" title="System Health">🔧</button>
+                <button class="fab fab-item" onclick="showHelp()" title="Help">❓</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
